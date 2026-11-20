@@ -5,7 +5,8 @@ from fastmcp import FastMCP
 
 def register_tools(mcp: FastMCP):
     """Import tool modules and register their tools."""
-    from loona_mcp.tools import hardware_tool, status_tool
+    from loona_mcp.tools import hardware_tool, probe_tool, status_tool
 
     status_tool.register(mcp)
     hardware_tool.register(mcp)
+    probe_tool.register(mcp)
