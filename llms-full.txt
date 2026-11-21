@@ -1,0 +1,37 @@
+# loona-mcp — Full LLM Context (`llms-full.txt`)
+
+## Overview
+- **Package:** `loona-mcp` (`v0.1.0`)
+- **Ports:** Backend HTTP `11069` (FastAPI + FastMCP `/mcp`), Frontend Vite `11070` (React 19 + Tailwind CSS)
+- **Target Robot:** KEYi Tech Loona Petbot (certificate CN & internal model: `KY004` / `KY004LN01`)
+- **Choreography Partner:** Boomy robocar (`yahboom-mcp` on port `10892`, coordinated via `robotics-mcp` on port `10706`)
+
+## Known Loona (`KY004`) Network Signature
+- **Port `5555` (TCP):** Wireless Android Debug Bridge (ADB).
+- **Port `9676` (TLS 1.3):** Primary control/API channel presenting server cert `CN=KY004, O=KEYi` and enforcing **mTLS (client certificate authentication)**.
+- **Ports `13579`, `24680`, `49152` (TCP):** Low-latency binary stream channels that immediately transmit a 10-byte greeting upon connection:
+  `ff 00 00 00 00 00 00 00 01 7f` (`0xFF .. 0x7F` envelope).
+
+## MCP Tools (5 Portmanteau Tools, 20 Operations)
+
+1. **`loona_status()`**
+   - Returns phase, resolved `adb.exe` path (`v37.0.3`), known `KY004` WiFi ports, ranked attack vectors, and sibling fleet servers (`packetsniffer-mcp`, `reversing-mcp`, `logic-analyzer-mcp`, `oscilloscope-mcp`, `yahboom-mcp`, `robotics-mcp`).
+2. **`loona_probe(operation, host, subnet, port, timeout)`**
+   - `adb_devices`: Runs `adb devices -l`.
+   - `adb_connect_wifi`: Runs `adb connect <host>:5555`.
+   - `scan_lan`: Fast async `/24` scanner for ports `9676`, `13579`, `24680`, `5555` with automatic 10-byte greeting verification.
+   - `probe_ports`: Probes all 5 signature ports on `host` and checks for `ff 00 00 00 00 00 00 00 01 7f`.
+   - `tls_cert_info`: Connects to `<host>:9676` to inspect the `KY004` TLS 1.3 server cert or confirm mTLS enforcement.
+3. **`loona_shell(operation, command, remote_path, local_path, serial, timeout)`**
+   - `shell`: Executes an arbitrary ADB shell command.
+   - `recon_system`: Runs a 7-step automated hardware/daemon recon battery (`uname`, `cpuinfo`, Android properties, KEYi processes, listening sockets, `/dev` buses, partitions).
+   - `pull` / `push`: Transfers files over ADB.
+   - `extract_hello_loona_apk`: Finds the *Hello Loona* package on a connected Android phone and pulls all base/split APKs to `assets/apk/`.
+4. **`loona_protocol(operation, host, port, payload_hex, client_cert_path, client_key_path, http_path, pcap_path, save_script_path, timeout)`**
+   - `capture_greeting`: Connects to `13579`/`24680`/`49152` and decodes the `0xFF..0x7F` greeting and telemetry frames.
+   - `send_binary_frame`: Sends a hex payload (`payload_hex`) to a binary stream port and decodes Loona's reply.
+   - `mtls_request`: Connects to port `9676` over TLS 1.3 using an extracted client cert/key and sends a request.
+   - `parse_loona_pcap`: Pure-Python PCAP parser extracting all TCP payloads on ports `5555`, `9676`, `13579`, `24680`, `49152`.
+   - `frida_mtls_script`: Outputs a ready-to-run Frida JS hook script for the *Hello Loona* app (`KeyStore.load` password + `SocketOutputStream` `0xFF` binary command logger).
+5. **`loona_hardware(operation)`**
+   - `adb_probe`, `motor_sniff`, `sensor_identify`, `pinout_map`.
