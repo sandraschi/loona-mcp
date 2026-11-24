@@ -1,0 +1,8 @@
+# loona-mcp
+
+FastMCP 3.4+ server and operator webapp for the KEYi Tech Loona (`KY004`) Petbot — USB/WiFi ADB reconnaissance, `KY004` mTLS 1.3 (`:9676`) & binary stream (`:13579`, `:24680`, `:49152`) protocol control, and Loona + Boomy (`yahboom-mcp`) choreography.
+
+Tools: loona_status, loona_probe, loona_shell, loona_protocol, loona_hardware
+Ports: backend 11069 / frontend 11070
+
+Full context: llms-full.txt
