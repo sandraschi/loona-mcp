@@ -34,14 +34,15 @@ Key observations from the author:
 - One screw under rubber cap on underside provides access
 - Opening the top shell after removing screws requires careful plastic-tab release
 
-## Community RE Status (June 2026)
+## Community RE Status (Updated November 2026)
 
-- **No public reverse engineering repo exists**
-- `github.com/loona-bot/loona-api` — deleted (404)
-- Hereset forum user — closest attempt, no published results
-- thedroidyouarelookingfor blog — best teardown photos, but no RE beyond ear repair
-- KEYi SDK — promised since 2023, still vaporware as of June 2026
-- Loona Discord — active community, potential source for loona-api code mirror
+- **Official SDK**: Still not released by KEYi Tech (local user programming remains limited to Google Blockly inside the *Hello Loona* app).
+- **Local Network Architecture (`KY004` / `KY004LN01`)**:
+  - **Port `5555` (TCP)**: Wireless Android Debug Bridge (ADB), reported open on several firmware versions.
+  - **Port `9676` (TLS 1.3)**: Authenticated control/API service presenting a server certificate with Common Name `KY004` issued by `KEYi`. Enforces **mTLS (client certificate authentication)**.
+  - **Ports `13579`, `24680`, `49152` (TCP)**: Raw binary stream ports that emit a 10-byte greeting (`ff 00 00 00 00 00 00 00 01 7f`) immediately upon TCP connection.
+- **Companion App Hardening**: Newer *Hello Loona* APK releases use binary packers/obfuscators (such as Jiagu 360) and certificate pinning/mTLS, making Frida dynamic hooks (`loona_protocol(operation="frida_mtls_script")`) or Windows Mobile Hotspot + `packetsniffer-mcp` the primary analysis paths.
+- **Physical Teardown Warning**: Community teardowns on `r/loona_robot` and `vector.thedroidyouarelookingfor.info` note that internal drive motor housings are ultrasonically welded/glued shut; non-destructive WiFi/ADB probing should always precede disassembly.
 
 ## Known Firmware Versions
 - Last documented: v1.0.46 (Jan 2023), App v1.3.1
