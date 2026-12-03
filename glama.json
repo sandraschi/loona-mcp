@@ -1,0 +1,24 @@
+{
+  "$schema": "https://glama.ai/schemas/mcp.json",
+  "name": "loona-mcp",
+  "version": "0.1.0",
+  "description": "FastMCP 3.4+ server for the KEYi Tech Loona (KY004) Petbot — USB/WiFi ADB reconnaissance, KY004 mTLS & binary stream protocol control, and multi-robot choreography.",
+  "author": "Sandra Schipal",
+  "license": "MIT",
+  "language": "python",
+  "framework": "fastmcp",
+  "type": "mcp_server",
+  "status": "alpha",
+  "transport": ["stdio", "http"],
+  "keywords": ["loona", "keyi", "ky004", "petbot", "robotics", "reverse-engineering", "adb", "mtls", "fastmcp"],
+  "homepage": "https://github.com/sandraschi/loona-mcp",
+  "ports": { "backend_http": 11069, "frontend_vite": 11070 },
+  "tools": [
+    { "name": "loona_status", "description": "Check Loona MCP server status, ADB readiness, known KY004 ports, and fleet assets" },
+    { "name": "loona_probe", "description": "Live USB/WiFi ADB detection, /24 LAN signature port scanner, and KY004 port 9676 TLS 1.3 cert prober" },
+    { "name": "loona_shell", "description": "Live ADB shell, 7-step automated hardware/daemon recon, file pull/push, and Hello Loona APK extractor" },
+    { "name": "loona_protocol", "description": "Capture/replay 0xFF..0x7F binary frames on ports 13579/24680/49152, port 9676 mTLS client, PCAP parser, and Frida hook generator" },
+    { "name": "loona_hardware", "description": "Hardware pinout reference, 6-DOF motor inventory, sensor bus map, and logic-analyzer setup guide" }
+  ],
+  "health": { "docs_complete": true, "mcpb_packaged": true, "stdio_safe": true }
+}
