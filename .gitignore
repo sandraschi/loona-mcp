@@ -9,4 +9,7 @@ dist/
 node_modules/
 webapp/dist/
 webapp/node_modules/
+data/
+assets/apk/
+assets/certs/
 *.bak
