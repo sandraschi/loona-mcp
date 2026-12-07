@@ -13,3 +13,7 @@ data/
 assets/apk/
 assets/certs/
 *.bak
+
+# editor and agent backup files
+*.bak-*
+*.bak_*
