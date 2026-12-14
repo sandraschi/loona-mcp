@@ -88,7 +88,7 @@ CLOUD_PROVIDERS: list[dict[str, Any]] = [
         "kind": "cloud",
         "base_url": "https://api.deepseek.com/v1",
         "key_env": "DEEPSEEK_API_KEY",
-        "models": ["deepseek-chat", "deepseek-reasoner"],
+        "models": ["deepseek-flash"],
         "paid": True,
     },
     {
