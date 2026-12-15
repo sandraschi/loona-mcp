@@ -1,0 +1,13 @@
+# Private IP address and verified SHA-256 fingerprint of your Loona.
+host = "192.0.2.10"
+certificate_sha256 = ""
+
+# Defaults to the existing %LOCALAPPDATA%/LoonaRobot/account.json.
+# profile = "%LOCALAPPDATA%/LoonaRobot/account.json"
+
+# Keep TLS files outside the repository. Adjust these paths for your installation.
+# For a new KEYi sign-in, keep keyi-signing.key beside the configured client_key.
+[tls]
+ca = "%LOCALAPPDATA%/LoonaRobot/tls/ca.pem"
+client_cert = "%LOCALAPPDATA%/LoonaRobot/tls/client.pem"
+client_key = "%LOCALAPPDATA%/LoonaRobot/tls/client.key"
