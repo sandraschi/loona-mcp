@@ -1,6 +1,6 @@
 # Loona-Robot: analysis of the vendored upstream
 
-Status: analysis, 2026-12-16
+Status: analysis, 2026-12-16 (second pass the same night, see section 3)
 Vendored copy: `external/Loona-Robot/`
 Upstream: https://github.com/mpieniak01/Loona-Robot
 Pinned commit: f878ea8d03b80e1896f97ede64b6780aec484d1d (tested by upstream on KEYi Loona firmware 1.5.22)
@@ -47,8 +47,9 @@ Layout of the vendored tree (relevant parts):
 To keep this honest, here is what the analysis is based on.
 
 - Read in full: `protocol.py`, `transport.py`, `keyi.py`, `media_protocol.py`, `telemetry.py` (header and read path), `setup.py` (device address and fingerprint sections), `standalone/usb.py` (header), `controller.py` (header and constants).
-- Read by structure and constant names only (function and class index plus constants): `controller.py` body, `media.py`, `blockly.py`, `http/router.py`, `http/schemas.py`, `http/web.py`, `standalone/api.py`, `standalone/webrtc.py`, `web/panel.js`.
-- Not read: the tests, the CI workflow, `check.ps1`, `start.ps1` internals, the i18n strings and the panel styling.
+- Read in full in a second pass: `controller.py`, `media.py`, `blockly.py`, `standalone/webrtc.py`, and the `Setup` class in `setup.py`.
+- Read by structure and constant names only: `http/router.py`, `http/schemas.py`, `http/web.py`, `standalone/api.py`, `web/panel.js`.
+- Not read: the test sources, the CI workflow, `start.ps1` internals, the i18n strings and the panel styling. The upstream suite was run instead: 83 tests pass on Python 3.13.5 in the loona-mcp venv (`python -B -m unittest discover -s tests`, the same command `check.ps1` uses).
 
 Any statement below about the unread parts is inferred from names and the README and should be checked before we rely on it.
 
@@ -84,7 +85,7 @@ Closing the pilot session returns the robot to autonomous behaviour (per the REA
 
 ### 4.3 Dances
 
-The controller exposes four dance numbers: 101, 201, 301, 401 (`DANCES`), sent through the game command family (`GAME_DANCE` = 100000). The dance start path is in `controller.run_dance`, which was not read in full.
+The controller exposes four dance numbers: 101, 201, 301, 401 (`DANCES`), sent through the game command family (`GAME_DANCE` = 100000). The handshake in `controller.run_dance`: the host sends 100000 with int32 0 to enter the show; the robot replies with step 1 and result 0; the host sends the dance number; the robot echoes the number with result 0 to accept it; step 3 marks the end. On exit or interruption the host always sends 100000 with int32 3. A dance opens its own session, needs `observed_ready`, and must be confirmed within 5 seconds.
 
 ### 4.4 Camera and two-way audio
 
@@ -97,7 +98,7 @@ The JPEG buffer in `media.py` treats frames older than 2 seconds (`FRESH_SECONDS
 
 ### 4.5 Blockly programs and display
 
-`blockly.py` uploads a program archive to the robot. The robot fetches the archive from a small local HTTP server that the host starts for the session. The server is a `ThreadingHTTPServer` with a verify step on the requesting address (not read in full). Commands ENTER (1), EXIT (2) and SYNC (3) bracket a program run. Two Blockly actions are exposed: ear lights (`blockly-ear-lights`) and display (`blockly-display`). Display content is limited to JPEG and MP4 and to 8 MB (`MAX_DISPLAY_BYTES`). Playback of JPG or MP4 needs the robot idle on the floor, and it briefly leaves pilot mode to enter Blockly. The README says that transition still needs acceptance on a physical robot.
+`blockly.py` uploads a program archive to the robot. The robot fetches the archive from a small local HTTP server that the host starts for the session. The server is a `ThreadingHTTPServer` bound to the local interface of the robot session on an ephemeral port. `verify_request` accepts only the robot's IP, and the server answers a single path, with Range support. The program is one of two fixed templates (a `graphical.py` in a zip): ear lights on or off, or showing a JPEG (start and end markers checked) or an MP4 (`ftyp`, `moov` and `mdat` boxes checked). No arbitrary code is sent. Commands ENTER (1), EXIT (2) and SYNC (3) bracket a program run. Two Blockly actions are exposed: ear lights (`blockly-ear-lights`) and display (`blockly-display`). Display content is limited to JPEG and MP4 and to 8 MB (`MAX_DISPLAY_BYTES`). Playback of JPG or MP4 needs the robot idle on the floor, and it briefly leaves pilot mode to enter Blockly. The README says that transition still needs acceptance on a physical robot.
 
 ### 4.6 Setup and account sign-in
 
@@ -119,6 +120,18 @@ The standalone launcher serves FastAPI on port 8780. The panel and API share the
 - media: open, close, status, events, signal, frame, stream
 
 Commands return `202 Accepted` and a `Location` header pointing at the operation. Operations move through `queued`, `sent`, `confirmed`, `completed`, `cancelled` or `failed`. The controller keeps at most 150 operations (`OPERATIONS_LIMIT`). Mutating requests are checked against the browser origin, and cross-origin mutations are rejected. CLI clients may omit the Origin header. The panel JSON schema is at `/openapi.json` and the reference page at `/docs`.
+
+### 4.8 Controller rules (second pass)
+
+- One worker thread per session runs the whole pilot loop. `submit()` only validates and queues; the loop picks up one pending command per iteration, about every 60 ms.
+- Motion (moves, presets, head, pose, stand, dances) needs `observed_ready` from the operator. Brightness, status reads and notes do not.
+- STOP and close always replace whatever is pending. A STOP while the robot is mid stand-up sends the stand cancel instead.
+- While the robot reports the folded posture 40000, only stand, brightness and Blockly are accepted. Stand is only accepted in that posture and waits up to 8 seconds for 50000.
+- If no client touches the status for 30 seconds (`PANEL_TIMEOUT`), the loop closes the session. For an MCP client this is a dead-man switch: an agent has to keep polling while a session is open.
+- If the robot leaves pilot mode on its own, the loop raises and the session ends; the drive state is then reported as unknown rather than guessed.
+- Preset actions run for 5 seconds and are cancelled with 102/0 on stop; moves are one 0.3 s pulse or a recorded turn profile of 0.7 to 0.8 s, always followed by a separate stop frame.
+- Leaving the session always sends exit pilot (100900 with 2,0).
+- The operations map keeps 150 entries and evicts the oldest finished one first; an operation that still owns the session or a media negotiation is never evicted.
 
 ## 5. Architecture
 
@@ -200,7 +213,8 @@ Stated by upstream, and confirmed by reading the code.
 - The test suite uses simulated peers. Hardware behaviour is verified manually and is not in CI.
 - The API is local, single-operator and single-robot. There is no multi-user model.
 - Some strings in the code and panel are Polish. The English i18n covers the panel, not every error path.
-- The Blockly and camera paths are the least verified in our reading.
+- The camera path needs a real browser: the standalone launches headless Chrome or Edge to run WebRTC and posts JPEG frames back to a local HTTP server.
+- `standalone/webrtc.py` calls `robot.exit_drive()`, which `Reader` does not define, so closing the standalone preview should end in an `AttributeError`. Reported upstream as mpieniak01/Loona-Robot#5. The panel's own media path is not affected.
 
 ## 8. Security notes
 
@@ -354,11 +368,11 @@ Realistic timeline on AI-assisted development: days for Phases 0 to 4, and a sep
 - wrap the vendored package as a library for the MCP tools (fastest path to working tools, keeps MIT attribution), or
 - keep the MCP layer thin and move the core into robotcraft (the Rust plan above), with the MCP server calling a local API.
 
-Until the decision is made, loona-mcp keeps the vendored copy as reference and does not import it at runtime.
+Decision (2026-12-16): the first option. loona-mcp depends on the vendored package through a uv path source (`[tool.uv.sources]` in `pyproject.toml`, which now requires Python 3.13) and exposes it as the `loona_pilot` tool in `src/loona_mcp/tools/pilot_tool.py`. Camera and Blockly are not exposed yet. Upstream messages are Polish; the tool translates the known ones and keeps the original text beside them. The Rust plan in section 10 stays the long-term route for robotcraft, with this Python code and its tests as the reference.
 
 ## 12. Appendix: constants
 
-Protocol: port 9676; commands 1 (connect and init), 2 (heartbeat), 3 (battery), 4 (mode), 8 (version), 404 (posture), 100000 (game dance), 101200 (program game mode), 100600 (system setting), 100900 (control drive and WebRTC signalling); drive subcommands 1 (join) and 100 (wheels); system setting subcommands 2 (brightness) and 4 (get info); pilot mode 1000; posture values 40000 and 50000.
+Protocol: port 9676; commands 1 (connect and init), 2 (heartbeat), 3 (battery), 4 (mode), 8 (version), 404 (posture), 100000 (game dance), 101200 (program game mode), 100600 (system setting), 100900 (control drive and WebRTC signalling); drive subcommands 1 (join) and 100 (wheels); system setting subcommands 2 (brightness) and 4 (get info); pilot mode 1000; posture values 40000 (folded) and 50000 (standing), 60000 seen as a program interrupt; drive model subcommands 2 (exit pilot, sent as 2,0), 102 (preset action n, 0 cancels), 104 (stand 1, cancel 2); dance values 0 (enter), 1 (entered), 3 (end); Blockly mode 101200 with 1 (enter), 2 (exit), 3 (sync, JSON with the archive URL).
 
 Timings: heartbeat 3 s; pulse 0.3 s; connect 4 s; reply 3 s; pilot confirm 1.5 s then 4 s; observe after stop 60 s; readings 15 s; panel 30 s; Blockly download and display 20 s; execution 5 s; frame freshness 2 s; capture frame timeout 10 s; camera poll 0.6 s; video timeout 12 s.
 
