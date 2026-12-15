@@ -55,6 +55,9 @@ class LoonaConfig(BaseSettings):
     loona_ip: str = ""
     loona_api_token: str = ""
 
+    # Loona-Robot controller config (vendored external/Loona-Robot). Unset: %LOCALAPPDATA%/LoonaRobot/loona.local.toml
+    robot_config: Path | None = None
+
     # Hardware tooling
     sigrok_cli: str = "sigrok-cli"
 

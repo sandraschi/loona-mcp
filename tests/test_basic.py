@@ -32,6 +32,7 @@ async def test_tools_register():
     assert "loona_probe" in tool_names
     assert "loona_shell" in tool_names
     assert "loona_protocol" in tool_names
+    assert "loona_pilot" in tool_names
 
 
 def test_adb_resolution_and_probe():
@@ -113,11 +114,11 @@ def test_webapp_rest_and_llm_surface():
 
     dash = client.get("/api/dashboard")
     assert dash.status_code == 200
-    assert dash.json()["kpis"]["tools"] == 5
+    assert dash.json()["kpis"]["tools"] == 6
 
     tools = client.get("/api/tools")
     assert tools.status_code == 200
-    assert len(tools.json()["tools"]) == 5
+    assert len(tools.json()["tools"]) == 6
 
     skills = client.get("/api/skills")
     assert skills.status_code == 200
@@ -130,7 +131,7 @@ def test_webapp_rest_and_llm_surface():
 
     diag = client.get("/api/v1/diagnostics")
     assert diag.status_code == 200
-    assert len(diag.json()["tools"]) == 5
+    assert len(diag.json()["tools"]) == 6
 
     llm_settings = client.get("/api/settings/llm")
     assert llm_settings.status_code == 200

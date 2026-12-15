@@ -7,7 +7,7 @@ name = "loona-mcp"
 version = "0.1.0"
 description = "FastMCP 3.2+ server for KEYi Loona Petbot — hardware reverse engineering, motor/sensor control, AI companion stack"
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 license = { text = "MIT" }
 authors = [
     { name = "Sandra Schipal", email = "sandraschipal@gmail.com" }
@@ -17,7 +17,7 @@ classifiers = [
     "Development Status :: 2 - Pre-Alpha",
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
-    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Scientific/Engineering",
 ]
 
@@ -31,6 +31,7 @@ dependencies = [
     "fastapi>=0.104.0",
     "uvicorn[standard]>=0.24.0",
     "httpx>=0.25.0",
+    "loona-robot",
 ]
 
 [project.optional-dependencies]
@@ -54,6 +55,10 @@ loona-mcp = "loona_mcp.server:main"
 [project.urls]
 Homepage = "https://github.com/sandraschi/loona-mcp"
 Repository = "https://github.com/sandraschi/loona-mcp.git"
+
+[tool.uv.sources]
+# Vendored MIT package, see external/Loona-Robot/VENDORED.md
+loona-robot = { path = "external/Loona-Robot" }
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/loona_mcp"]

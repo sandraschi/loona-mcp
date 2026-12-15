@@ -23,7 +23,10 @@ mcp = FastMCP(
     instructions=(
         "KEYi Tech Loona (KY004) reverse engineering, WiFi protocol analysis (ports 9676 mTLS & "
         "13579/24680/49152 binary streams), USB/WiFi ADB recon, and Boomy multi-robot dance choreography. "
-        "Portmanteau tools: loona_status, loona_probe, loona_shell, loona_protocol, loona_hardware."
+        "Portmanteau tools: loona_status, loona_probe, loona_shell, loona_protocol, loona_hardware. "
+        "loona_pilot drives a configured Loona on the LAN through the vendored Loona-Robot controller "
+        "(status, pilot session, move, pose, presets, dances). Motion needs observed_ready=True, which "
+        "may only be set after the human confirms a clear floor; poll status while a session is open."
     ),
     on_duplicate="replace",
 )
