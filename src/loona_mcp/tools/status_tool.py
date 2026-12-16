@@ -77,7 +77,11 @@ def register(mcp: FastMCP):
             ],
             "fleet_assets": {
                 "packetsniffer_mcp": {"ready": True, "use": "Sniff WiFi / USBPcap / TShark TLS keylog decode"},
-                "reversing_mcp": {"port": 10750, "ready": True, "use": "Frida 17.23.3 SSL unpinning, Ghidra 12.1.3, DIE"},
+                "reversing_mcp": {
+                    "port": 10750,
+                    "ready": True,
+                    "use": "Frida 17.23.3 SSL unpinning, Ghidra 12.1.3, DIE",
+                },
                 "logic_analyzer_mcp": {"port": 10985, "ready": True, "use": "Sniff motor controller / UART"},
                 "oscilloscope_mcp": {"port": 10936, "ready": True, "use": "Analog probing of motor PWM / sensor rails"},
                 "yahboom_mcp": {"port": 10892, "ready": True, "use": "Motion/sensor patterns to clone"},

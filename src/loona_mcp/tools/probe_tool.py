@@ -236,11 +236,7 @@ async def _scan_lan(subnet: str | None, timeout: float = 0.6) -> dict:
             if res is not None:
                 candidates.setdefault(ip_str, []).append(res)
 
-    tasks = [
-        probe_host_port(str(host_ip), p)
-        for host_ip in network.hosts()
-        for p in signature_ports
-    ]
+    tasks = [probe_host_port(str(host_ip), p) for host_ip in network.hosts() for p in signature_ports]
     await asyncio.gather(*tasks)
 
     results = []

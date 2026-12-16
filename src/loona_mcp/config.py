@@ -74,4 +74,3 @@ class LoonaConfig(BaseSettings):
 
 
 config = LoonaConfig()
-

@@ -137,6 +137,3 @@ def test_webapp_rest_and_llm_surface():
     assert llm_settings.status_code == 200
     provider_ids = {p["id"] for p in llm_settings.json()["providers"]}
     assert {"openai", "anthropic", "deepseek", "gemini"} <= provider_ids
-
-
-
