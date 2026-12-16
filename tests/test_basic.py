@@ -1,5 +1,7 @@
 """Tests for loona-mcp — pre-alpha placeholder."""
 
+import pytest
+
 
 def test_import():
     """Server package should be importable."""
@@ -35,6 +37,7 @@ async def test_tools_register():
     assert "loona_pilot" in tool_names
 
 
+@pytest.mark.integration
 def test_adb_resolution_and_probe():
     """resolved_adb should locate the installed adb.exe and _run_adb_devices should succeed."""
     from pathlib import Path
@@ -42,6 +45,8 @@ def test_adb_resolution_and_probe():
     from loona_mcp.config import config
     from loona_mcp.tools.probe_tool import _run_adb_devices
 
+    if not Path(config.resolved_adb).is_file():
+        pytest.skip("adb is not installed on this machine (CI runner)")
     assert Path(config.resolved_adb).is_file()
     res = _run_adb_devices()
     assert res["success"]
