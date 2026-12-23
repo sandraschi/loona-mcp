@@ -2,6 +2,14 @@
 
 All notable changes to `loona-mcp` will be documented in this file.
 
+## [Unreleased]
+
+### Changed
+- The desktop app's backend port is now 11317 (was 11000, which is cursor-mcp). Registered as `loona-mcp-native`. The frontend called the dev port 11069 and now calls 11317.
+
+### Fixed
+- The Tauri shell passed the port in `PORT`, which the server does not read, so the backend would have started in stdio mode. It now passes `MCP_PORT`.
+
 ## [0.1.0] - 2026-11-20
 
 ### Added

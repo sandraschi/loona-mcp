@@ -1,4 +1,4 @@
-/** True inside the Tauri webview (backend is a sidecar on 127.0.0.1:11009). */
+/** True inside the Tauri webview (backend is a sidecar on 127.0.0.1:11317). */
 function isTauri(): boolean {
 	return typeof window !== "undefined" && ("__TAURI__" in window || "__TAURI_INTERNALS__" in window);
 }
@@ -9,7 +9,7 @@ function isTauri(): boolean {
  * Hardcoded absolute backend URLs outside a Tauri gate die on CORS from any
  * non-localhost tab (LAN name, Tailscale MagicDNS).
  */
-export const API_BASE = isTauri() ? "http://127.0.0.1:11069" : "";
+export const API_BASE = isTauri() ? "http://127.0.0.1:11317" : "";
 const DEFAULT_TIMEOUT = 8000;
 
 export class ApiError extends Error {
