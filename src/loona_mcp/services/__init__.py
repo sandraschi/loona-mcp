@@ -96,7 +96,9 @@ class ADBBridge:
             )
             stdout = (proc.stdout or "").strip()
             stderr = (proc.stderr or "").strip()
-            connected = proc.returncode == 0 and ("connected to" in stdout.lower() or "already connected" in stdout.lower())
+            connected = proc.returncode == 0 and (
+                "connected to" in stdout.lower() or "already connected" in stdout.lower()
+            )
             return {
                 "success": connected,
                 "target": f"{host}:{port}",
@@ -214,7 +216,7 @@ class ADBMotorController(MotorController):
         if not self.bridge.available:
             return {"success": False, "error": "No ready ADB device connected."}
         # Disable all exported PWM channels safely (best-effort kernel stop).
-        return self.bridge.shell("for p in /sys/class/pwm/pwmchip*/pwm*/enable; do [ -w \"$p\" ] && echo 0 > \"$p\"; done")
+        return self.bridge.shell('for p in /sys/class/pwm/pwmchip*/pwm*/enable; do [ -w "$p" ] && echo 0 > "$p"; done')
 
     def move(self, direction: str, *, observed_ready: bool = False) -> dict[str, Any]:
         if not observed_ready:

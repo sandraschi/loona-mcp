@@ -81,7 +81,10 @@ def test_adb_motor_controller_safety_and_offline():
 
 def test_pilot_motor_controller_delegates():
     ctrl = PilotMotorController()
-    with patch("loona_mcp.tools.pilot_tool.run_operation", return_value={"success": True, "connected": True, "session_open": True}) as mock_op:
+    with patch(
+        "loona_mcp.tools.pilot_tool.run_operation",
+        return_value={"success": True, "connected": True, "session_open": True},
+    ) as mock_op:
         state = ctrl.read_state()
         assert state.connected is True
         assert state.session_open is True
